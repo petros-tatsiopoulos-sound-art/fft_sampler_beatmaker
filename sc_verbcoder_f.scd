@@ -40,15 +40,15 @@ Tdef(\s, {
 
 (
 SynthDef(\sampl, {
-arg rate=1, pos=0, trig=1, theta=0, m=0, decay=1, s1=10, s2=1, mix=1;
+arg rate=1, pos=0, trig=1, theta=0, m=0, s2=1, mix=1;
 var buffer, sample, sample1, render, spec, count=(~n-1), re=1.neg, rep, x, y, z;
 var buffer1, render1, spec1, sig, sig1, n=0, set;
-var env, gate, scale, az, el, ambi, gain=1;
+var env, gate, scale, az, el, ambi, gain=1, material=0.01;
 
 buffer = PlayBuf.ar(1,~c1.bufnum, (BufRateScale.kr(~c1.bufnum) * rate), trigger: Impulse.kr(trig), startPos: pos, loop:1);
 buffer1 = PlayBuf.ar(1,~c2.bufnum, (BufRateScale.kr(~c2.bufnum) * rate), trigger: Impulse.kr(trig), startPos: pos, loop:1);
 
-env=EnvGen.ar(Env.sine(decay),Trig.kr(Changed.ar(buffer,s1)), doneAction:0);
+env=EnvGen.ar(Env.perc(material,rate.reciprocal+1),Trig.kr(Changed.kr(Impulse.kr(trig,0.001))), doneAction:0);
 
 sample = LocalBuf(~frames);
 sample1 = LocalBuf(~frames);
@@ -77,11 +77,11 @@ x = (cos(az) * cos(el) * set);
 y = (sin(az) * cos(el) * set);
 z = (sin(el) * set);
 
-sig = FreeVerb.ar(IFFT.ar(spec),mix:env, room:x.fold2(1).abs);
-sig1 = FreeVerb.ar(IFFT.ar(spec1),mix:env, room:y.fold2(1).abs);
+sig = FreeVerb.ar(IFFT.ar(spec),mix:env+mix, room:x.fold2(1).abs);
+sig1 = FreeVerb.ar(IFFT.ar(spec1),mix:env+mix, room:y.fold2(1).abs);
 
-Out.ar(0,LeakDC.ar(sig,mul: gain).wrap2(2.sqrt));
-Out.ar(1,LeakDC.ar(sig1,mul: gain).wrap2(2.sqrt));
+Out.ar(0,LeakDC.ar(sig,mul: gain).fold2(1.sqrt));
+Out.ar(1,LeakDC.ar(sig1,mul: gain).fold2(1.sqrt));
 };
 
 }).add
@@ -113,35 +113,30 @@ value.postln;
 
 (MIDIdef.cc(\knob2triger, {|val, num, chan|
 var value, state;
-value = val.linlin(0, 127, (16256*7).neg, (16256*4));
+value = val.linlin(0, 127, (16256*7).neg, (16256*5));
 state = 2.pow(value/16256);
 state.postln;
 ~sampl.set(\trig, state)}, 3));
-
-(MIDIdef.cc(\knob3freeze, {|val, num, chan|
-var value;
-value = val.linlin(0, 127, 0.01, 16);
-value.postln;
-~sampl.set(\decay, value)}, 4));
 
 (MIDIdef.cc(\knob4harm, {|val, num, chan|
 var value;
 value = val.linlin(0, 127, 0, 5).round(1).asInteger;
 value.postln;
-~sampl.set(\m, value)}, 5));
+~sampl.set(\m, value)}, 4));
 
 (MIDIdef.cc(\knob5mag, {|val, num, chan|
 var value;
-value = val.linlin(0, 127, 0.00001, 1);
+value = val.linlin(0, 127, 0.001, 1);
 value.postln;
-~sampl.set(\s1, value)}, 6));
+~sampl.set(\mix, value)}, 5));
 
 (MIDIdef.cc(\knob6phase, {|val, num, chan|
 var value;
-value = val.linlin(0, 127, 0.0001, 2);
+value = val.linlin(0, 127, 0.0001, 4);
 value.postln;
-~sampl.set(\s2, value)}, 7));
+~sampl.set(\s2, value)}, 6));
 )
+
 });
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////init////////////////////
 Tdef(\s).play;
