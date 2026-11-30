@@ -40,15 +40,15 @@ Tdef(\s, {
 
 (
 SynthDef(\sampl, {
-arg rate=1, pos=0, trig=1, gain=1, theta=0, m=0, decay=1, s1=10, s2=10, mix=1;
+arg rate=1, pos=0, trig=1, theta=0, m=0, decay=1, s1=10, s2=10, mix=1;
 var buffer, sample, sample1, render, spec, count=(~n-1), re=1.neg, rep, x, y, z;
 var buffer1, render1, spec1, sig, sig1, n=0, set;
-var env, gate, scale, az, el, ambi;
+var env, gate, scale, az, el, ambi, gain=2;
 
 buffer = PlayBuf.ar(1,~c1.bufnum, (BufRateScale.kr(~c1.bufnum) * rate), trigger: Impulse.kr(trig), startPos: pos, loop:1);
 buffer1 = PlayBuf.ar(1,~c2.bufnum, (BufRateScale.kr(~c2.bufnum) * rate), trigger: Impulse.kr(trig), startPos: pos, loop:1);
 
-env=gain*EnvGen.ar(Env.sine(decay), Trig.kr(Impulse.kr(Impulse.kr(trig*rate))), doneAction:0);
+env=gain*EnvGen.ar(Env.sine(decay), Trig.kr(Impulse.kr(Impulse.kr(trig))), doneAction:0);
 
 sample = LocalBuf(~frames);
 sample1 = LocalBuf(~frames);
@@ -57,6 +57,7 @@ ambi = exp(Complex(0,1)*theta);
 az = 	(ambi.real*pi);
 el =(ambi.imag*0.5pi);
 n=m;
+gain=s1;
 
 count.do{
 re = (re+1);
@@ -65,8 +66,8 @@ rep = (re+1);
 render = FFT(sample, in:buffer);
 render1 = FFT(sample1, in:buffer1);
 
-spec = render.pvcollect(~frames, { |mag, phase, index|  [mag.fold2(s1), phase.wrap2(s2)] }, frombin: ~idx.[re], tobin: ~idx.[rep], zeroothers:1);
-spec1 = render1.pvcollect(~frames, { |mag, phase, index|  [mag.fold2(s1), phase.wrap2(s2)] }, frombin: ~idx.[re], tobin: ~idx.[rep], zeroothers:1);
+spec = render.pvcollect(~frames, { |mag, phase, index|  [mag, phase] }, frombin: ~idx.[re], tobin: ~idx.[rep], zeroothers:1);
+spec1 = render1.pvcollect(~frames, { |mag, phase, index|  [mag, phase] }, frombin: ~idx.[re], tobin: ~idx.[rep], zeroothers:1);
 
 set = (((Complex(cos(az*m),cos(az*m)).rho * Complex(cos(el*n),cos(el*n)).rho)) +
 ((Complex(sin(az*m),cos(az*m)).rho * Complex(cos(el*n),cos(el*n)).rho)) +
