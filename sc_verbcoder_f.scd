@@ -76,11 +76,11 @@ x = (cos(az) * cos(el) * set);
 y = (sin(az) * cos(el) * set);
 z = (sin(el) * set * mix);
 
-sig = FreeVerb.ar(IFFT.ar(spec),mix:z.clip2(1).abs, room:x.fold2(1).abs);
-sig1 = FreeVerb.ar(IFFT.ar(spec1),mix:z.clip2(1).abs, room:y.fold2(1).abs);
+sig = FreeVerb.ar(IFFT.ar(spec),mix:(z*mix).clip2(1).abs, room:x.fold2(1).abs);
+sig1 = FreeVerb.ar(IFFT.ar(spec1),mix:(z*mix).clip2(1).abs, room:y.fold2(1).abs);
 
-Out.ar(0,LeakDC.ar(sig, env*z).clip2(1));
-Out.ar(1,LeakDC.ar(sig1, env*z).clip2(1));
+Out.ar(0,LeakDC.ar(sig, env*(z/mix)).clip2(1));
+Out.ar(1,LeakDC.ar(sig1, env*(z)).clip2(1));
 };
 
 }).add
