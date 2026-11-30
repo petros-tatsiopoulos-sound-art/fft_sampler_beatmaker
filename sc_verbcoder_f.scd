@@ -43,12 +43,12 @@ SynthDef(\sampl, {
 arg rate=1, pos=0, trig=1, theta=0, m=0, decay=1, s1=10, s2=10, mix=1;
 var buffer, sample, sample1, render, spec, count=(~n-1), re=1.neg, rep, x, y, z;
 var buffer1, render1, spec1, sig, sig1, n=0, set;
-var env, gate, scale, az, el, ambi, gain=2;
+var env, gate, scale, az, el, ambi, gain=1;
 
 buffer = PlayBuf.ar(1,~c1.bufnum, (BufRateScale.kr(~c1.bufnum) * rate), trigger: Impulse.kr(trig), startPos: pos, loop:1);
 buffer1 = PlayBuf.ar(1,~c2.bufnum, (BufRateScale.kr(~c2.bufnum) * rate), trigger: Impulse.kr(trig), startPos: pos, loop:1);
 
-env=gain*EnvGen.ar(Env.sine(decay), Trig.kr(Impulse.kr(Impulse.kr(trig))), doneAction:0);
+env=EnvGen.ar(Env.sine(decay),Trig.kr(Changed.ar(buffer,s1)), doneAction:0);
 
 sample = LocalBuf(~frames);
 sample1 = LocalBuf(~frames);
@@ -57,7 +57,7 @@ ambi = exp(Complex(0,1)*theta);
 az = 	(ambi.real*pi);
 el =(ambi.imag*0.5pi);
 n=m;
-gain=s1;
+gain=s2;
 
 count.do{
 re = (re+1);
@@ -75,13 +75,13 @@ set = (((Complex(cos(az*m),cos(az*m)).rho * Complex(cos(el*n),cos(el*n)).rho)) +
 
 x = (cos(az) * cos(el) * set);
 y = (sin(az) * cos(el) * set);
-z = (sin(el) * set * mix);
+z = (sin(el) * set);
 
-sig = FreeVerb.ar(IFFT.ar(spec),mix:(z*mix).clip2(1).abs, room:x.fold2(1).abs);
-sig1 = FreeVerb.ar(IFFT.ar(spec1),mix:(z*mix).clip2(1).abs, room:y.fold2(1).abs);
+sig = FreeVerb.ar(IFFT.ar(spec),mix:env, room:x.fold2(1).abs);
+sig1 = FreeVerb.ar(IFFT.ar(spec1),mix:env, room:y.fold2(1).abs);
 
-Out.ar(0,LeakDC.ar(sig, env*(z/mix)).clip2(1));
-Out.ar(1,LeakDC.ar(sig1, env*(z)).clip2(1));
+Out.ar(0,LeakDC.ar(sig, gain).clip2(1));
+Out.ar(1,LeakDC.ar(sig1,gain).clip2(1));
 };
 
 }).add
@@ -132,13 +132,13 @@ value.postln;
 
 (MIDIdef.cc(\knob5mag, {|val, num, chan|
 var value;
-value = val.linlin(0, 127, 0.0001, 10);
+value = val.linlin(0, 127, 0.00001, 1);
 value.postln;
 ~sampl.set(\s1, value)}, 6));
 
 (MIDIdef.cc(\knob6phase, {|val, num, chan|
 var value;
-value = val.linlin(0, 127, 0.0001, 10);
+value = val.linlin(0, 127, 0.0001, 2);
 value.postln;
 ~sampl.set(\s2, value)}, 7));
 
