@@ -40,7 +40,7 @@ Tdef(\s, {
 
 (
 SynthDef(\sampl, {
-arg rate=1, pos=0, trig=1, theta=0, m=0, decay=1, s1=10, s2=10, mix=1;
+arg rate=1, pos=0, trig=1, theta=0, m=0, decay=1, s1=10, s2=1, mix=1;
 var buffer, sample, sample1, render, spec, count=(~n-1), re=1.neg, rep, x, y, z;
 var buffer1, render1, spec1, sig, sig1, n=0, set;
 var env, gate, scale, az, el, ambi, gain=1;
@@ -80,8 +80,8 @@ z = (sin(el) * set);
 sig = FreeVerb.ar(IFFT.ar(spec),mix:env, room:x.fold2(1).abs);
 sig1 = FreeVerb.ar(IFFT.ar(spec1),mix:env, room:y.fold2(1).abs);
 
-Out.ar(0,LeakDC.ar(sig, gain).clip2(1));
-Out.ar(1,LeakDC.ar(sig1,gain).clip2(1));
+Out.ar(0,LeakDC.ar(sig,mul: gain).wrap2(2.sqrt));
+Out.ar(1,LeakDC.ar(sig1,mul: gain).wrap2(2.sqrt));
 };
 
 }).add
@@ -141,12 +141,6 @@ var value;
 value = val.linlin(0, 127, 0.0001, 2);
 value.postln;
 ~sampl.set(\s2, value)}, 7));
-
-(MIDIdef.cc(\knob6phase, {|val, num, chan|
-var value;
-value = val.linlin(0, 127, 0.0001, 1);
-value.postln;
-~sampl.set(\mix, value)}, 8));
 )
 });
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////init////////////////////
