@@ -93,7 +93,7 @@ sig = FreeVerb.ar(IFFT.ar(spec),mix:env+mix, room:z.fold2(1).abs);
 sig1 = FreeVerb.ar(IFFT.ar(spec1),mix:env+mix, room:z.fold2(1).abs);
 
 Out.ar(0,Pan2.ar(LeakDC.ar(sig,mul: gain).fold2(1.sqrt), x.wrap2(1)));
-Out.ar(0,Pan2.ar(LeakDC.ar(sig1,mul: gain).fold2(1.sqrt),x.wrap2(1)));
+Out.ar(0,Pan2.ar(LeakDC.ar(sig1,mul: gain).fold2(1.sqrt),y.wrap2(1)));
 };
 
 }).add
